@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="background-color: #180207; color: #fff5f7;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطوبة أمنية ومحمد | 17/1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #180207;
+            --bg-crimson: #3a0612;
+            --bg-velvet: #590a1c;
+            --gold: #e5b869;
+            --rose-gold: #f4c2c2;
+            --crimson-glow: #e11d48;
+            --text-light: #fff5f7;
+            --text-muted: #f8cbd4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: #180207 !important;
+            background-image: radial-gradient(circle at 50% 20%, #4d0816 0%, #26030b 55%, #120105 100%) !important;
+            color: var(--text-light) !important;
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .font-ruqaa { font-family: 'Aref Ruqaa', serif; }
+        .font-amiri { font-family: 'Amiri', serif; }
+
+        /* Ambient Floating Hearts Canvas */
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* ================= GATE OVERLAY ================= */
+        #gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            perspective: 1600px;
+            overflow: hidden;
+            transition: opacity 1s ease 1.1s, visibility 1s ease 1.1s;
+        }
+
+        #gate-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-door {
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #2b040d 0%, #5c0a1e 50%, #24030a 100%);
+            position: relative;
+            transition: transform 1.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+        }
+
+        .gate-door::before {
+            content: '';
+            position: absolute;
+            inset: 18px;
+            border: 2px solid rgba(229, 184, 105, 0.45);
+            pointer-events: none;
+        }
+
+        .gate-door::after {
+            content: '';
+            position: absolute;
+            inset: 26px;
+            border: 1px dashed rgba(244, 194, 194, 0.3);
+            pointer-events: none;
+        }
+
+        .gate-right {
+            transform-origin: right center;
+            border-left: 2px solid rgba(229, 184, 105, 0.6);
+        }
+
+        .gate-left {
+            transform-origin: left center;
+            border-right: 2px solid rgba(229, 184, 105, 0.6);
+        }
+
+        #gate-overlay.opened .gate-right {
+            transform: rotateY(108deg);
+        }
+
+        #gate-overlay.opened .gate-left {
+            transform: rotateY(-108deg);
+        }
+
+        /* Center Gate Lock & Welcome */
+        .gate-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 110;
+            text-align: center;
+            width: 90%;
+            max-width: 440px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #gate-overlay.opened .gate-center {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.85);
+            pointer-events: none;
+        }
+
+        .gate-badge {
+            background: rgba(24, 2, 7, 0.88);
+            border: 1.5px solid rgba(229, 184, 105, 0.55);
+            border-radius: 28px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(225, 29, 72, 0.35);
+            backdrop-filter: blur(8px);
+        }
+
+        .heart-lock-wrapper {
+            position: relative;
+            width: 116px;
+            height: 116px;
+            margin: 22px auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .progress-ring {
+            position: absolute;
+            inset: 0;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: transparent;
+            stroke-width: 4;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(229, 184, 105, 0.2);
+        }
+
+        .progress-ring .fg {
+            stroke: var(--gold);
+            stroke-dasharray: 326.7;
+            stroke-dashoffset: 326.7;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.08s linear;
+        }
+
+        .heart-btn {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff2a5f, #880824);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 0 28px rgba(225, 29, 72, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.3);
+            animation: heartbeat 1.5s infinite;
+            transition: transform 0.2s ease;
+        }
+
+        .heart-lock-wrapper:active .heart-btn {
+            transform: scale(0.92);
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.12); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        #main-content {
+            background-color: transparent;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 36px 18px 80px;
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+        }
+
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Music Floating Control */
+        .music-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 90;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(58, 6, 18, 0.92);
+            border: 1.5px solid var(--gold);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Cards & Sections */
+        .velvet-card {
+            background: linear-gradient(160deg, rgba(64, 7, 21, 0.88) 0%, rgba(30, 3, 10, 0.94) 100%);
+            border: 1px solid rgba(229, 184, 105, 0.35);
+            border-radius: 24px;
+            padding: 28px 22px;
+            margin-bottom: 26px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .velvet-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .section-title {
+            font-family: 'Aref Ruqaa', serif;
+            color: var(--gold);
+            font-size: 1.9rem;
+            text-align: center;
+            margin-bottom: 18px;
+            text-shadow: 0 2px 10px rgba(229, 184, 105, 0.3);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .couple-names {
+            font-family: 'Aref Ruqaa', serif;
+            font-size: clamp(2.6rem, 8vw, 4rem);
+            background: linear-gradient(180deg, #fff5f7 10%, #f4c2c2 55%, #e5b869 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.4;
+            margin: 12px 0;
+        }
+
+        .date-pill {
+            display: inline-block;
+            background: rgba(225, 29, 72, 0.25);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 26px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        /* Countdown Grid */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .time-box {
+            background: rgba(20, 2, 6, 0.75);
+            border: 1px solid rgba(229, 184, 105, 0.35);
+            border-radius: 16px;
+            padding: 14px 6px;
+            text-align: center;
+        }
+
+        .time-num {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--gold);
+            display: block;
+            line-height: 1.1;
+        }
+
+        .time-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Timeline (Our Story) */
+        .timeline {
+            position: relative;
+            padding-right: 26px;
+            border-right: 2px solid rgba(229, 184, 105, 0.45);
+            margin: 10px 10px 0 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            right: -35px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--crimson-glow);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 12px var(--crimson-glow);
+        }
+
+        .timeline-title {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Scratch Card */
+        .scratch-container {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 145px;
+            margin: 14px auto 0;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid var(--gold);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        .scratch-secret {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, #4f0919 0%, #24030a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Event Details */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 540px) {
+            .details-grid { grid-template-columns: 1fr; }
+        }
+
+        .detail-item {
+            background: rgba(20, 2, 6, 0.65);
+            border: 1px solid rgba(244, 194, 194, 0.2);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e5b869 0%, #c8963e 100%);
+            color: #1f0309;
+            font-weight: 800;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 20px rgba(229, 184, 105, 0.3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(229, 184, 105, 0.45);
+        }
+
+        .btn-crimson {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 1px solid rgba(229, 184, 105, 0.4);
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        /* RSVP & Wishes Form */
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            background: rgba(18, 2, 6, 0.85);
+            border: 1px solid rgba(229, 184, 105, 0.4);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #fff5f7;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .wishes-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .wish-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            border-right: 3px solid var(--gold);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+    </style>
+</head>
+<body style="background-color: #180207; color: #fff5f7;">
+
+    <canvas id="petals-canvas"></canvas>
+
+    <!-- ================= ROYAL GATE OVERLAY ================= -->
+    <div id="gate-overlay">
+        <div class="gate-door gate-right"></div>
+        <div class="gate-door gate-left"></div>
+
+        <div class="gate-center">
+            <div class="gate-badge">
+                <p style="color: var(--rose-gold); font-size: 0.95rem; letter-spacing: 1px;">✨ دعوة خاصة لحضور حفل ✨</p>
+                <h1 class="font-ruqaa" style="font-size: 2.1rem; color: var(--gold); margin: 10px 0 6px; line-height: 1.4;">
+                    أهلاً بكم في خطوبة<br>أمنية ومحمد
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.92rem;">السبت 17 / 1</p>
+
+                <!-- Heart Keyhole Hold / Tap Button -->
+                <div class="heart-lock-wrapper" id="heart-lock" title="اضغط مطولاً أو انقر لفتح البوابة">
+                    <svg class="progress-ring" width="116" height="116">
+                        <circle class="bg" cx="58" cy="58" r="52"></circle>
+                        <circle class="fg" id="progress-circle" cx="58" cy="58" r="52"></circle>
+                    </svg>
+                    <div class="heart-btn">❤️</div>
+                </div>
+
+                <p id="lock-hint" style="color: var(--gold); font-size: 0.88rem; font-weight: 600;">
+                    اضغط مطولاً (أو انقر) على القلب لفتح البوابة
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Audio Control -->
+    <button class="music-btn" id="music-toggle" title="تشغيل / إيقاف الموسيقى">🎵</button>
+
+    <!-- ================= MAIN INVITATION CONTENT ================= -->
+    <main id="main-content">
+
+        <!-- 1. Hero Section -->
+        <section class="velvet-card hero-section">
+            <p class="font-amiri" style="font-size: 1.3rem; color: var(--gold);">﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ﴾</p>
+            <p style="color: var(--rose-gold); margin-top: 14px; font-size: 1rem;">بكل الحب والسعادة، نتشرف بدعوتكم لمشاركتنا فرحة خطوبتنا</p>
+            
+            <h1 class="couple-names">أمنية &amp; محمد</h1>
+            
+            <div class="date-pill">📅 يوم 17 / 1</div>
+
+            <!-- Countdown -->
+            <div class="countdown-grid" id="countdown">
+                <div class="time-box">
+                    <span class="time-num" id="cd-days">00</span>
+                    <span class="time-label">يوم</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="cd-hours">00</span>
+                    <span class="time-label">ساعة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="cd-mins">00</span>
+                    <span class="time-label">دقيقة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="cd-secs">00</span>
+                    <span class="time-label">ثانية</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Our Story Timeline -->
+        <section class="velvet-card">
+            <h2 class="section-title">حكايتنا ✨</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-title">البداية وأول لقاء 💫</div>
+                    <div class="timeline-desc">صدفة جميلة جمعتنا، ومن أول نظرة وكلمة حسّينا إن القلوب اتلاقت قبل الكلام.</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-title">لحظة الوعد والاعتراف ❤️</div>
+                    <div class="timeline-desc">اتفقنا نكمل المشوار سوا على الحلوة والمرة، وتكون خطوبتنا هي أول خطوة رسمية في حلمنا.</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-title">ليلة خطوبتنا 17 / 1 💍</div>
+                    <div class="timeline-desc">اليوم اللي هيكتمل فيه فرحنا بوجود أغلى الناس في حياتنا حوالينا.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Interactive Scratch Card -->
+        <section class="velvet-card" style="text-align: center;">
+            <h2 class="section-title">رسالة سرية ليكم 💌</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">امسح البطاقة الذهبية بإصبعك لاكتشاف رسالة أمنية ومحمد</p>
+            
+            <div class="scratch-container" id="scratch-box">
+                <div class="scratch-secret">
+                    <span style="font-size: 1.6rem; margin-bottom: 4px;">💖</span>
+                    <p class="font-amiri" style="font-size: 1.25rem; color: var(--gold); font-weight: 700;">
+                        "وجودكم هو أجمل هدية في ليلتنا.. فرحتنا مبتكملش غير بيكم!"
+                    </p>
+                </div>
+                <canvas id="scratch-canvas"></canvas>
+            </div>
+        </section>
+
+        <!-- 4. Event Details & Add to Calendar -->
+        <section class="velvet-card">
+            <h2 class="section-title">تفاصيل الحفل 📍</h2>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div style="font-size: 1.6rem; margin-bottom: 6px;">🗓️</div>
+                    <div style="color: var(--gold); font-weight: 700;">التاريخ والموعد</div>
+                    <div style="color: var(--text-light); margin-top: 4px;">يوم 17 / 1</div>
+                    <div style="color: var(--text-muted); font-size: 0.88rem;">الساعة 7:00 مساءً</div>
+                </div>
+                <div class="detail-item">
+                    <div style="font-size: 1.6rem; margin-bottom: 6px;">🏰</div>
+                    <div style="color: var(--gold); font-weight: 700;">المكان</div>
+                    <div style="color: var(--text-light); margin-top: 4px;">قاعة الاحتفالات الكبرى</div>
+                    <div style="color: var(--text-muted); font-size: 0.88rem;">في انتظار تشريفكم</div>
+                </div>
+            </div>
+
+            <button class="btn-gold" id="add-calendar-btn">
+                📅 أضف الموعد للتقويم (تذكير تلقائي)
+            </button>
+            <a class="btn-crimson" href="https://maps.google.com" target="_blank" rel="noopener">
+                📍 فتح الموقع على خرائط جوجل
+            </a>
+        </section>
+
+        <!-- 5. Smart WhatsApp RSVP & Wishes Wall -->
+        <section class="velvet-card">
+            <h2 class="section-title">تأكيد الحضور والتهاني 🥂</h2>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
+                سجّل اسمك وكلمتك الحلوة، وأكّد حضورك مباشرة عبر واتساب
+            </p>
+
+            <input type="text" id="guest-name" class="form-input" placeholder="الاسم الكريم...">
+            <select id="guest-count" class="form-select">
+                <option value="فرد واحد">الحضور: فرد واحد</option>
+                <option value="فردين (2)">الحضور: فردين (2)</option>
+                <option value="عائلة (3 أفراد)">الحضور: عائلة (3 أفراد)</option>
+                <option value="عائلة (4 أفراد أو أكثر)">الحضور: عائلة (4 أفراد أو أكثر)</option>
+            </select>
+            <textarea id="guest-wish" rows="3" class="form-textarea" placeholder="اكتب تهنئة جميلة لأمنية ومحمد..."></textarea>
+
+            <button class="btn-gold" id="rsvp-whatsapp-btn">
+                💬 تأكيد الحضور عبر واتساب ونشر التهنئة
+            </button>
+
+            <div class="wishes-list" id="wishes-wall">
+                <div class="wish-bubble">
+                    <div style="color: var(--gold); font-weight: 700; font-size: 0.9rem;">عائلة العروسين ❤️</div>
+                    <div style="color: var(--text-light); font-size: 0.92rem; margin-top: 2px;">ألف مبروك يا أحلى أمنية ومحمد، ربنا يتمم لكم على ألف خير ويسعدكم العمر كله!</div>
+                </div>
+            </div>
+        </section>
+
+        <footer style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 20px;">
+            صُنع بكل حب لخطوبة <span style="color: var(--gold); font-weight: 700;">أمنية &amp; محمد</span> • 17/1 ❤️
+        </footer>
+    </main>
+
+    <script>
+        // ================= 1. ROMANTIC PIANO SYNTHESIZER (WEB AUDIO API) =================
+        let audioCtx = null;
+        let isPlaying = false;
+        let melodyInterval = null;
+
+        function playRomanticNote(freq, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function startMusic() {
+            if (isPlaying) return;
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isPlaying = true;
+            document.getElementById('music-toggle').textContent = '🔊';
+
+            // Gentle romantic arpeggio notes (A minor / F major / C major / G major)
+            const notes = [
+                440.00, 523.25, 659.25, 523.25,
+                349.23, 440.00, 523.25, 440.00,
+                523.25, 659.25, 783.99, 659.25,
+                392.00, 493.88, 587.33, 493.88
+            ];
+            let step = 0;
+            playRomanticNote(notes[0], 1.4);
+            melodyInterval = setInterval(() => {
+                if (!isPlaying) return;
+                step = (step + 1) % notes.length;
+                playRomanticNote(notes[step], 1.4);
+            }, 650);
+        }
+
+        function stopMusic() {
+            isPlaying = false;
+            clearInterval(melodyInterval);
+            document.getElementById('music-toggle').textContent = '🔇';
+        }
+
+        document.getElementById('music-toggle').addEventListener('click', () => {
+            if (isPlaying) stopMusic();
+            else startMusic();
+        });
+
+        // ================= 2. GATE HEART KEYHOLE INTERACTION =================
+        const gateOverlay = document.getElementById('gate-overlay');
+        const mainContent = document.getElementById('main-content');
+        const heartLock = document.getElementById('heart-lock');
+        const progressCircle = document.getElementById('progress-circle');
+        const lockHint = document.getElementById('lock-hint');
+
+        const circumference = 2 * Math.PI * 52;
+        let holdProgress = 0;
+        let holdTimer = null;
+        let gateOpened = false;
+
+        function openGate() {
+            if (gateOpened) return;
+            gateOpened = true;
+            if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+            gateOverlay.classList.add('opened');
+            mainContent.classList.add('visible');
+            startMusic();
+            burstHearts();
+            setTimeout(initScratchCard, 400);
+        }
+
+        function startHold(e) {
+            if (gateOpened) return;
+            e.preventDefault();
+            lockHint.textContent = "جاري فتح بوابة الحب...";
+            holdTimer = setInterval(() => {
+                holdProgress += 6;
+                if (holdProgress > 100) holdProgress = 100;
+                const offset = circumference - (holdProgress / 100) * circumference;
+                progressCircle.style.strokeDashoffset = offset;
+                if (navigator.vibrate && holdProgress % 24 === 0) navigator.vibrate(20);
+
+                if (holdProgress >= 100) {
+                    clearInterval(holdTimer);
+                    openGate();
+                }
+            }, 25);
+        }
+
+        function cancelHold() {
+            if (gateOpened) return;
+            clearInterval(holdTimer);
+            // If user just tapped quickly, also open smoothly for great UX
+            if (holdProgress > 0 && holdProgress < 35) {
+                progressCircle.style.strokeDashoffset = 0;
+                openGate();
+                return;
+            }
+            holdProgress = 0;
+            progressCircle.style.strokeDashoffset = circumference;
+            lockHint.textContent = "اضغط مطولاً (أو انقر) على القلب لفتح البوابة";
+        }
+
+        heartLock.addEventListener('mousedown', startHold);
+        heartLock.addEventListener('touchstart', startHold, { passive: false });
+        window.addEventListener('mouseup', cancelHold);
+        window.addEventListener('touchend', cancelHold);
+
+        // ================= 3. FLOATING HEARTS & PETALS CANVAS =================
+        const canvas = document.getElementById('petals-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticle(burst = false) {
+            return {
+                x: burst ? canvas.width / 2 + (Math.random() - 0.5) * 120 : Math.random() * canvas.width,
+                y: burst ? canvas.height / 2 : -20,
+                size: Math.random() * 14 + 10,
+                speedY: burst ? (Math.random() - 0.5) * 9 - 2 : Math.random() * 1.4 + 0.6,
+                speedX: burst ? (Math.random() - 0.5) * 10 : (Math.random() - 0.5) * 0.8,
+                opacity: Math.random() * 0.6 + 0.35,
+                char: Math.random() > 0.4 ? '❤️' : '🌹'
+            };
+        }
+
+        for (let i = 0; i < 18; i++) {
+            const p = createParticle(false);
+            p.y = Math.random() * canvas.height;
+            particles.push(p);
+        }
+
+        function burstHearts() {
+            for (let i = 0; i < 32; i++) {
+                particles.push(createParticle(true));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                if (p.speedY < 0) p.speedY += 0.15; // gravity after burst
+
+                ctx.globalAlpha = p.opacity;
+                ctx.font = `${p.size}px serif`;
+                ctx.fillText(p.char, p.x, p.y);
+
+                if (p.y > canvas.height + 30) {
+                    if (particles.length > 22) {
+                        particles.splice(idx, 1);
+                    } else {
+                        particles[idx] = createParticle(false);
+                    }
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ================= 4. COUNTDOWN TO 17/1 =================
+        function updateCountdown() {
+            const now = new Date();
+            let year = now.getFullYear();
+            let target = new Date(year, 0, 17, 19, 0, 0); // Jan 17, 7:00 PM
+            if (now > target) {
+                target = new Date(year + 1, 0, 17, 19, 0, 0);
+            }
+            const diff = target - now;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ================= 5. INTERACTIVE SCRATCH CARD =================
+        function initScratchCard() {
+            const sCanvas = document.getElementById('scratch-canvas');
+            const box = document.getElementById('scratch-box');
+            sCanvas.width = box.offsetWidth;
+            sCanvas.height = box.offsetHeight;
+            const sCtx = sCanvas.getContext('2d');
+
+            const grad = sCtx.createLinearGradient(0, 0, sCanvas.width, sCanvas.height);
+            grad.addColorStop(0, '#e5b869');
+            grad.addColorStop(0.5, '#f4c2c2');
+            grad.addColorStop(1, '#c8963e');
+            sCtx.fillStyle = grad;
+            sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+
+            sCtx.fillStyle = '#2b040d';
+            sCtx.font = 'bold 18px Cairo, sans-serif';
+            sCtx.textAlign = 'center';
+            sCtx.fillText('✨ امسح هنا بصباعك ✨', sCanvas.width / 2, sCanvas.height / 2 + 6);
+
+            let isDrawing = false;
+
+            function scratch(e) {
+                if (!isDrawing) return;
+                const rect = sCanvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                sCtx.globalCompositeOperation = 'destination-out';
+                sCtx.beginPath();
+                sCtx.arc(x, y, 22, 0, Math.PI * 2);
+                sCtx.fill();
+            }
+
+            sCanvas.addEventListener('mousedown', () => isDrawing = true);
+            sCanvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); }, { passive: true });
+            window.addEventListener('mouseup', () => isDrawing = false);
+            window.addEventListener('touchend', () => isDrawing = false);
+            sCanvas.addEventListener('mousemove', scratch);
+            sCanvas.addEventListener('touchmove', scratch, { passive: true });
+        }
+
+        // ================= 6. ADD TO CALENDAR (.ICS DOWNLOAD) =================
+        document.getElementById('add-calendar-btn').addEventListener('click', () => {
+            const now = new Date();
+            let year = now.getFullYear();
+            if (now.getMonth() > 0 || (now.getMonth() === 0 && now.getDate() > 17)) year++;
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Omnia & Mohamed Engagement//AR',
+                'BEGIN:VEVENT',
+                `DTSTART:${year}0117T190000`,
+                `DTEND:${year}0117T235900`,
+                'SUMMARY:حفل خطوبة أمنية ومحمد 💍❤️',
+                'DESCRIPTION:نتشرف بحضوركم ومشاركتنا فرحة خطوبة أمنية ومحمد!',
+                'LOCATION:قاعة الاحتفالات الكبرى',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Omnia-Mohamed-Engagement-17-1.ics';
+            link.click();
+        });
+
+        // ================= 7. WHATSAPP RSVP & WISHES WALL =================
+        document.getElementById('rsvp-whatsapp-btn').addEventListener('click', () => {
+            const name = document.getElementById('guest-name').value.trim();
+            const count = document.getElementById('guest-count').value;
+            const wish = document.getElementById('guest-wish').value.trim();
+
+            if (!name) {
+                alert('من فضلك اكتب اسمك الكريم أولاً ❤️');
+                return;
+            }
+
+            // Add to Wishes Wall on page
+            const wall = document.getElementById('wishes-wall');
+            const bubble = document.createElement('div');
+            bubble.className = 'wish-bubble';
+            bubble.innerHTML = `
+                <div style="color: var(--gold); font-weight: 700; font-size: 0.9rem;">${name} • (${count})</div>
+                <div style="color: var(--text-light); font-size: 0.92rem; margin-top: 2px;">${wish || 'ألف مبروك وربنا يتمم لكم على خير ❤️'}</div>
+            `;
+            wall.prepend(bubble);
+
+            // Open WhatsApp with formatted message
+            const msg = `ألف مبروك خطوبة أمنية ومحمد 💍❤️%0Aالاسم: ${encodeURIComponent(name)}%0Aعدد الحضور: ${encodeURIComponent(count)}%0Aالتهنئة: ${encodeURIComponent(wish || 'ربنا يسعدكم ويتمم لكم على خير!')}`;
+            window.open(`https://wa.me/?text=${msg}`, '_blank');
+
+            document.getElementById('guest-name').value = '';
+            document.getElementById('guest-wish').value = '';
+        });
+    </script>
+</body>
+</html>
